@@ -134,6 +134,7 @@ const styles = StyleSheet.create({
     textAlign:'center',
     fontStyle: 'italic',
     marginTop: 20,
+    marginBottom: 40,
     padding: 10,
   },
 

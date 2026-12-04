@@ -143,8 +143,8 @@ export default function ManageGameModal(props) {
                   labelStyle={{
                     color: GlobalStyles.tertiary3,
                     paddingRight: 15,
+                    lineHeight: width * 0.04,
                     fontSize: width * 0.03,
-                    paddingVertical: 15
                   }} />
             </View>
             {gameCompletionStatus === "Completed" && (
