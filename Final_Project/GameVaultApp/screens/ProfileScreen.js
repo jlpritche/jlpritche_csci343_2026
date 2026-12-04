@@ -1,76 +1,95 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View, Text, ScrollView, Image, Linking } from 'react-native';
+import { useContext } from 'react';
+import { StyleSheet, View, Text, ScrollView, Platform, useWindowDimensions, Image, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GAMES } from '../data/dummy-data';
+import { GamesContext } from '../store/context/games-context';
 import List from '../components/list';
 import GlobalStyles from '../constants/styles';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets(); // Get the safe area insets for native padding, react navigation won't handle it automatically
+  
+  // Get the games context for accessing the list of games
+  const gamesCtx = useContext(GamesContext);
+  const games = gamesCtx.games;
 
-  const recentlyAddedGames = GAMES.slice(-4); // Get the last 4 recently added games
+  const { width } = useWindowDimensions(); // Get the window width for responsive styling
+
+  // Dynamic sizes based on window width
+  const userImageWidthFlex = width * 0.3;
+  const userImageHeightFlex = width * 0.3 ;
+  const userTextFlex = { fontSize: width * 0.04 };
+  const connectionsTextFlex = { fontSize: width * 0.07 };
+  const connectionsSubTextFlex = { fontSize: width * 0.04 };
+  const contactTextFlex = { fontSize: width * 0.04 };
+  const recentlyAddedTextFlex = { fontSize: width * 0.07 };
+
+  const recentlyAddedGames = games.slice(-4); // Get the last 4 recently added games
 
   return (
-  // Profile screen with linear gradient background
+    // Profile screen with linear gradient background
     <LinearGradient
     colors={[
-      GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.accent2
+      GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.accent1
     ]}
     style={{ flex: 1 }}>
-      <View style={[{ flex: 1 }, {
-      paddingTop: insets.top,
-      paddingBottom: insets.bottom,
-      paddingLeft: insets.left,
-      paddingRight: insets.right
-      }]}>
-        <ScrollView style={{ flex: 1 }}>
-          <View style={styles.userContainer}>
+      <ScrollView
+      contentInsetAdjustmentBehavior='automatic'
+      style={[{ flex: 1 },
+      Platform.OS === 'android' ? {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right
+      } : null ]}>
+        <View style={styles.userContainer}>
+          <View style={[{ width: userImageWidthFlex }, { height: userImageHeightFlex }]}>
             <Image 
             source={require('../assets/images/user-avatar.png')}
             style={styles.userImage} />
-            <View style={styles.userTextContainer}> 
-              <Text style={styles.userText}>My name is Jacob. I am a passionate gamer and love exploring new games. I spend most of my free time playing video games and my favorite is The Last of Us.</Text>
-            </View>
+          </View>
+          <View style={styles.userTextContainer}> 
+            <Text style={[styles.userText, userTextFlex]}>My name is Jacob. I am a passionate gamer and love exploring new games. I spend most of my free time playing video games and my favorite is The Last of Us.</Text>
+          </View>
+        </View>
+
+        <View style={styles.connectionsContainer}>
+          <Text style={[styles.connectionsText, connectionsTextFlex]}>Find me on:</Text>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex, { color: GlobalStyles.accent1 }, { fontFamily: 'Pixel' }]}>PlayStation:</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>jacob_gamer</Text>
+          </View>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex, { color: GlobalStyles.accent2 }, { fontFamily: 'Pixel' }]}>Xbox:</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>jacob_gamer123</Text>
+          </View>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex, { color: GlobalStyles.accent3 }, { fontFamily: 'Pixel' }]}>Nintendo:</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>Jacob_Gamer</Text>
+          </View>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex, { color: GlobalStyles.accent4 }, { fontFamily: 'Pixel' }]}>PC:</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>jgames</Text>
           </View>
 
-          <View style={styles.connectionsContainer}>
-            <Text style={styles.connectionsText}>Find me on:</Text>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.connectionsSubText, { color: GlobalStyles.accent2 }, { fontFamily: 'Pixel' }]}>PlayStation:</Text>
-              <Text style={styles.connectionsSubText}>jacob_gamer</Text>
-            </View>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.connectionsSubText, { color: GlobalStyles.accent1 }, { fontFamily: 'Pixel' }]}>Xbox:</Text>
-              <Text style={styles.connectionsSubText}>jacob_gamer123</Text>
-            </View>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.connectionsSubText, { color: GlobalStyles.accent3 }, { fontFamily: 'Pixel' }]}>Nintendo:</Text>
-              <Text style={styles.connectionsSubText}>Jacob_Gamer</Text>
-            </View>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.connectionsSubText, { color: GlobalStyles.accent4 }, { fontFamily: 'Pixel' }]}>PC:</Text>
-              <Text style={styles.connectionsSubText}>jgames</Text>
-            </View>
-
-            <Text style={styles.connectionsText}>I'm also available on:</Text>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.contactText, { backgroundColor: '#5865f2' }]} 
-              onPress={() => Linking.openURL('https://discord.com/')}>Discord</Text>
-              <Text style={styles.connectionsSubText}>@jacobgames</Text>
-            </View>
-            <View style={styles.connectionsSubContainer}>
-              <Text style={[styles.contactText, { backgroundColor: '#480ab2' }]} 
-              onPress={() => Linking.openURL('https://www.twitch.tv/')}>Twitch</Text>
-              <Text style={styles.connectionsSubText}>@jacobgames</Text>
-            </View>
+          <Text style={[styles.connectionsText, connectionsTextFlex]}>I'm also available on:</Text>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.contactText, contactTextFlex, { backgroundColor: '#5865f2' }]} 
+            onPress={() => Linking.openURL('https://discord.com/')}>Discord</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>@jacobgames</Text>
+          </View>
+          <View style={styles.connectionsSubContainer}>
+            <Text style={[styles.contactText, contactTextFlex, { backgroundColor: '#480ab2' }]} 
+            onPress={() => Linking.openURL('https://www.twitch.tv/')}>Twitch</Text>
+            <Text style={[styles.connectionsSubText, connectionsSubTextFlex]}>@jacobgames</Text>
           </View>
 
           <View style={styles.recentlyAddedContainer}>
-            <Text style={styles.recentlyAddedText}>Recently Added Games:</Text>
+            <Text style={[styles.recentlyAddedText, recentlyAddedTextFlex]}>Recently Added Games:</Text>
             <List items={recentlyAddedGames} />
           </View>
-        </ScrollView>
-      </View>
+        </View>
+      </ScrollView>
     </LinearGradient>
   );
 }
@@ -83,9 +102,9 @@ const styles = StyleSheet.create({
   },
 
   userImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: '100%',
+    height: '100%',
+    borderRadius: 50
   },
 
   userTextContainer: {
@@ -94,8 +113,7 @@ const styles = StyleSheet.create({
   },
 
   userText: {
-    fontSize: 16,
-    color: 'white',
+    color: GlobalStyles.tertiary3,
     textAlign: 'center',
     fontStyle: 'italic'
   },
@@ -107,29 +125,26 @@ const styles = StyleSheet.create({
 
   connectionsText: {
     textAlign: 'center',
-    color: 'white',
-    fontSize: 30,
+    color: GlobalStyles.tertiary3,
     fontFamily: 'Aldo',
     margin: 15,
   },
 
   connectionsSubContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-evenly'
   },
 
   connectionsSubText: {
-    color: 'white',
+    color: GlobalStyles.tertiary3,
     textAlign: 'center',
-    fontSize: 18,
     fontStyle: 'italic',
     padding: 5,
   },
 
   contactText: {
-    color: 'white',
+    color: GlobalStyles.tertiary3,
     textAlign: 'center',
-    fontSize: 18,
     fontFamily: 'Pixel',
     padding: 5,
   },
@@ -141,8 +156,7 @@ const styles = StyleSheet.create({
 
   recentlyAddedText: {
     textAlign: 'left',
-    color: 'white',
-    fontSize: 30,
+    color: GlobalStyles.tertiary3,
     fontFamily: 'Aldo',
     margin: 15,
   }

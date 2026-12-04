@@ -1,10 +1,16 @@
-import { StyleSheet, View, FlatList } from "react-native";
+import { View, FlatList, useWindowDimensions } from "react-native";
 import GameItem from "./gameItem";
 
 export default function List(props) {
+    const { width } = useWindowDimensions(); // Get the window width
+    const itemWidth = width * 0.3; // Calculate the item width based on the window width
+    const itemHeight = itemWidth * 1.5; // Calculate the item height based on the window height
+
     function renderGameItem(itemData) {
         const GameItemProps = {
             id: itemData.item.id,
+            itemWidth: itemWidth,
+            itemHeight: itemHeight,
             imageURL: itemData.item.imageURL,
             title: itemData.item.title,
             releaseDate: itemData.item.releaseDate,
@@ -19,20 +25,16 @@ export default function List(props) {
     }
 
     return (
-        <View style={styles.listContainer}>
-        <FlatList
-            data={props.items}
-            keyExtractor={(item) => item.id}
-            renderItem={renderGameItem}
-            horizontal={true}
-            showsHorizontalScrollIndicator={false}
-        />
+        <View style={{ width: width }}>
+            <FlatList
+                data={props.items}
+                keyExtractor={(item) => item.id}
+                renderItem={renderGameItem}
+                horizontal={true}
+                nestedScrollEnabled={true}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 15 }}
+            />
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    listContainer: {
-        flex: 1,
-    },
-});

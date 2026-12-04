@@ -3,16 +3,16 @@ import { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import { FontAwesome6, Ionicons, Octicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Font from 'expo-font';
+import GamesContextProvider from './store/context/games-context';
 import HomeScreen from './screens/HomeScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import BacklogScreen from './screens/BacklogScreen';
 import GameDetailsScreen from './screens/GameDetailsScreen';
 import GlobalStyles from './constants/styles';
-import { G } from 'react-native-svg';
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -29,9 +29,9 @@ function TabsNavigator() {
     screenOptions={{
       tabBarLabelVisibilityMode: true,
       tabBarActiveBackgroundColor: GlobalStyles.tertiary2,
-      tabBarActiveTintColor: 'white',
+      tabBarActiveTintColor: GlobalStyles.tertiary3,
       tabBarInactiveBackgroundColor: GlobalStyles.primary,
-      tabBarInactiveTintColor: 'white',
+      tabBarInactiveTintColor: GlobalStyles.tertiary3,
       tabBarLabelStyle: {
         fontSize: 18,
         fontFamily: 'Aldo'
@@ -96,23 +96,25 @@ export default function App() {
     // Render main screen with stack navigation
     <>
     <StatusBar style="light" />
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName='Home' >
-        <Stack.Screen 
-        name="Home" 
-        component={TabsNavigator}
-        options={{ headerShown: false }} />
-        <Stack.Screen 
-        name="GameDetails" 
-        component={GameDetailsScreen}
-        options={{
-          headerShown: true,
-          title: '',
-          headerTintColor: 'white',
-          headerStyle: { backgroundColor: GlobalStyles.primary }
-        }} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <GamesContextProvider>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName='Home'>
+          <Stack.Screen 
+          name="Home" 
+          component={TabsNavigator}
+          options={{ headerShown: false }} />
+          <Stack.Screen 
+          name="GameDetails" 
+          component={GameDetailsScreen}
+          options={{
+            headerShown: true,
+            title: '',
+            headerTintColor: 'white',
+            headerStyle: { backgroundColor: GlobalStyles.primary }
+          }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </GamesContextProvider>
     </>
   );
 }

@@ -1,8 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
-import { StyleSheet, View, Text, ScrollView, Button, Image } from 'react-native';
+import { useState, useContext } from 'react';
+import { StyleSheet, View, Text, ScrollView, Platform, useWindowDimensions, Pressable, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GAMES } from '../data/dummy-data';
+import { GamesContext } from '../store/context/games-context';
 import ProgressCircle from '../components/progress-circle';
 import List from '../components/list';
 import GlobalStyles from '../constants/styles';
@@ -10,9 +10,23 @@ import GlobalStyles from '../constants/styles';
 export default function BacklogScreen() {
   const insets = useSafeAreaInsets(); // Get the safe area insets for native padding, react navigation won't handle it automatically
 
+  // Get the games context for accessing the list of games
+  const gamesCtx = useContext(GamesContext); 
+  const games = gamesCtx.games;
+
+  const { width } = useWindowDimensions(); // Get the window width for responsive styling
+
+  // Dynamic sizes based on window width
+  const totalTextFlex = { fontSize: width * 0.07 };
+  const labelTextFlex = { fontSize: width * 0.03 };
+  const legendTextFlex = { fontSize: width * 0.035 };
+  const toPlayTextFlex = { fontSize: width * 0.07 };
+  const randomImageWidthFlex = width * 0.3;
+  const randomImageHeightFlex = randomImageWidthFlex * 1.5;
+
   // Random Game States and Function
   const [randomGame, setRandomGame] = useState(null);
-  const gamesBacklog = GAMES.filter(game => game.completionStatus !== 'Completed'); 
+  const gamesBacklog = games.filter(game => game.completionStatus !== 'Completed'); 
   function pickRandomGame() {
     if (gamesBacklog.length === 0) {
       setRandomGame(null);
@@ -23,50 +37,62 @@ export default function BacklogScreen() {
   }
 
   return (
-  // Backlog screen with linear gradient background
+    // Backlog screen with linear gradient background
     <LinearGradient
     colors={[
-      GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.accent1
+      GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.primary, GlobalStyles.accent2
     ]}
     style={{ flex: 1 }}>
-      <View style={[{ flex: 1 }, {
-      paddingTop: insets.top,
-      paddingBottom: insets.bottom,
-      paddingLeft: insets.left,
-      paddingRight: insets.right
-      }]}>
-        <ScrollView style={{ flex: 1 }}>
+      <ScrollView
+      contentInsetAdjustmentBehavior='automatic'
+      style={[{ flex: 1 },
+      Platform.OS === 'android' ? {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right
+      } : null ]}>
           <View style={styles.headerContainer}>
             <View style={styles.circleContainer}>
               <ProgressCircle
-              completed={GAMES.filter(game => game.completionStatus == 'Completed').length}
-              inProgress={GAMES.filter(game => game.completionStatus == 'In Progress').length}
-              total={GAMES.length} />
-              <View style={styles.centerText}>
-                <Text style={styles.totalText}>{GAMES.length}</Text>
-                <Text style={styles.labelText}>TOTAL GAMES</Text>
+              completed={games.filter(game => game.completionStatus == 'Completed').length}
+              inProgress={games.filter(game => game.completionStatus == 'In Progress').length}
+              total={games.length} />
+              <View style={styles.centerTextContainer}>
+                <Text style={[styles.totalText, totalTextFlex]}>{games.length}</Text>
+                <Text style={[styles.labelText, labelTextFlex]}>TOTAL GAMES</Text>
               </View>
             </View>
-            <Text style={styles.legendText}>Completed Games: {GAMES.filter(game => game.completionStatus == 'Completed').length}{'\n'}
-            Games In Progress: {GAMES.filter(game => game.completionStatus == 'In Progress').length}{'\n'}
-            Games Not Started: {GAMES.filter(game => game.completionStatus == 'Not Started').length}</Text>
+            <Text style={[styles.legendText, legendTextFlex]}>Completed Games: {games.filter(game => game.completionStatus == 'Completed').length}{'\n'}
+            Games In Progress: {games.filter(game => game.completionStatus == 'In Progress').length}{'\n'}
+            Games Not Started: {games.filter(game => game.completionStatus == 'Not Started').length}</Text>
           </View>
 
           <View style={styles.toPlayContainer}>
-            <Text style={styles.toPlayText}>Games To Play:</Text>
+            <Text style={[styles.toPlayText, toPlayTextFlex]}>Games To Play:</Text>
             <List items={gamesBacklog} />
           </View>
 
           <View style={styles.randomContainer}>
-            <Button title="Pick Me a Game To Play" style={styles.randomButton} onPress={pickRandomGame} />
-            {randomGame === null ? (
-              <Image source={require('../assets/images/placeholder.jpg')} style={styles.randomImage} />
-            ) : (
-              <Image source={{ uri: randomGame.imageURL }} style={styles.randomImage} />
-            )}
+            <Pressable
+            style={({pressed}) => [
+              { alignSelf: 'center' },
+              pressed && { opacity: 0.5 }
+            ]}
+            onPress={pickRandomGame}>
+              <View style={styles.buttonContainer}> 
+                <Text style={[styles.buttonText, { fontSize: width * 0.05 }]}>Pick my next game</Text>
+              </View>
+            </Pressable>
+            <View style={[{ width: randomImageWidthFlex, height: randomImageHeightFlex }]}>
+              {randomGame === null ? (
+                <Image source={require('../assets/images/placeholder.jpg')} style={styles.randomImage} />
+              ) : (
+                <Image source={{ uri: randomGame.imageURL }} style={styles.randomImage} />
+              )}
+            </View>
           </View>
         </ScrollView>
-      </View>
     </LinearGradient>
   );
 }
@@ -84,27 +110,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  centerText: {
+  centerTextContainer: {
     position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   totalText: {
-    fontSize: 30,
     fontWeight: 'bold',
-    color: 'white',
+    color: GlobalStyles.tertiary3,
   },
 
   labelText: {
-    fontSize: 12,
-    color: 'white',
+    color: GlobalStyles.tertiary3,
   },
 
   legendText: {
     textAlign: 'center',
-    fontSize: 14,
-    color: 'white',
+    color: GlobalStyles.tertiary3,
     fontFamily: 'Pixel'
   },
 
@@ -115,8 +138,7 @@ const styles = StyleSheet.create({
 
   toPlayText: {
     textAlign: 'left',
-    color: 'white',
-    fontSize: 30,
+    color: GlobalStyles.tertiary3,
     fontFamily: 'Aldo',
     margin: 15,
   },
@@ -129,16 +151,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-evenly'
   },
 
-  randomButton: {},
-
-  randomImage: {
-    width: 130,
-    height: 200,
-    resizeMode: 'contain',
-    backgroundColor: '#000000',
+  buttonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: GlobalStyles.tertiary1,
     borderWidth: 3,
-    borderColor: '#ffffff'
+    borderColor: GlobalStyles.primary,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
   },
 
-  randomText: {}
+  buttonText: {
+    width: '100%',
+    color: GlobalStyles.primary,
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+
+  randomImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+    backgroundColor: GlobalStyles.primary,
+    borderWidth: 3,
+    borderColor: GlobalStyles.tertiary3
+  }
 });

@@ -1,14 +1,15 @@
 import Svg, { Circle } from 'react-native-svg';
+import { useWindowDimensions } from 'react-native';
 
-export default function ProgressCircle({
-  completed,
-  inProgress,
-  total,
-  radius = 60,
-  strokeWidth = 10,
-}) {
+export default function ProgressCircle({ completed, inProgress, total }) {
+  const { width } = useWindowDimensions(); // Get the window width
+
+  // Define progress circle dimensions
+  const radius = width * 0.15;
+  const strokeWidth = radius * 0.1;
   const circumference = 2 * Math.PI * radius;
 
+  // Calculate the lengths of the completed and in-progress segments of the circle
   const completedLength = (completed / total) * circumference;
   const inProgressLength = (inProgress / total) * circumference;
 

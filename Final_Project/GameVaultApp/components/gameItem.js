@@ -11,7 +11,7 @@ export default function GameItem(props) {
     // Render a pressable game item with an image
         <View>
             <Pressable onPress={selectedGameHandler}>
-                <View style={styles.imageContainer}> 
+                <View style={[styles.imageContainer, { width: props.itemWidth, height: props.itemHeight }]}> 
                     <Image style={styles.image} source={{ uri: props.imageURL }}  />
                 </View>
             </Pressable>
@@ -20,11 +20,12 @@ export default function GameItem(props) {
 }
 
 const styles = StyleSheet.create({
-    imageContainer: {},
+    imageContainer: {
+    },
 
     image: {
-        width: 130,
-        height: 200,
+        width: '100%',
+        height: '100%',
         resizeMode: 'contain',
         backgroundColor: '#000000',
         borderWidth: 3,
