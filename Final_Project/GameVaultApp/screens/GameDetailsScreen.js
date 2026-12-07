@@ -2,7 +2,6 @@ import { useState, useContext } from 'react';
 import { StyleSheet, View, Text, ScrollView, useWindowDimensions, Platform, Image, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GamesContext } from '../store/context/games-context';
-import ManageGameModal from '../modals/manageGameModal';
 import GlobalStyles from '../constants/styles';
 
 export default function GameDetailsScreen(props) {

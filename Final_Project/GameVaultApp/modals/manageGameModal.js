@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { StyleSheet, View, Text, ScrollView, Modal, useWindowDimensions, Image, TextInput, Pressable } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, Modal, useWindowDimensions, Image, TextInput, Pressable, Alert } from 'react-native';
 import RadioForm from 'react-native-simple-radio-button';
 import BouncyCheckbox from "react-native-bouncy-checkbox";
 import { GamesContext } from '../store/context/games-context';
@@ -32,6 +32,18 @@ export default function ManageGameModal(props) {
 
   // Add Game Handler
   function addGameHandler() {
+    // Validate the form fields before adding the game
+    const formIsValid = 
+      gameTitleIsValid() &&
+      gameReleaseDateIsValid() &&
+      gameGenreIsValid() &&
+      gamePlatformIsValid() &&
+      gameDescriptionIsValid();
+
+    if (!formIsValid) {
+      Alert.alert('Invalid Input', 'Please fill out all required fields before submitting.');
+      return;
+    }
     // Add the new game to the context
     gamesCtx.addGame({
       id: gameId,
@@ -73,6 +85,27 @@ export default function ManageGameModal(props) {
 
     props.onClose();
   }
+
+  function gameTitleIsValid() {
+    return gameTitle.trim().length > 0;
+  }
+
+  function gameReleaseDateIsValid() {
+    return gameReleaseDate.trim().length > 0;
+  }
+
+  function gameGenreIsValid() {
+    return gameGenre.trim().length > 0;
+  }
+
+  function gamePlatformIsValid() {
+    return gamePlatform.trim().length > 0;
+  }
+
+  function gameDescriptionIsValid() {
+    return gameDescription.trim().length > 0;
+  }
+
   return(
       <Modal
       visible={props.isVisible}
